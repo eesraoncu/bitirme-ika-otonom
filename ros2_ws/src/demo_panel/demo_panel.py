@@ -11,7 +11,8 @@ Panel yalnız dinler; yazdığı iki şey: "Gönder" → /agent/task, "SIFIRLA" 
   /guard/verdict'ten (köprü her yapılandırmada tam yazar): C'de ajan gerekçeyi görmez,
   izleyici görür. Karar ref_seq taşır, görev id'si değil: cevaptan hemen önceki ret kararı
   o cevabın kararı sayılır (VERDICT_MATCH_S).
-- /guard/status: kart rozeti (A/B'de kart yok: "KART YOK").
+- /guard/status: kart rozeti (A/B'de kart yok: "KART YOK"); err_auth artışı "Kart · AUTH"
+  balonu olur (sahte komut, tools/fake_command.py, K-076).
 - Aracın konumu TF'den (map → base_link, 10 Hz; ajan da böyle okur): /amcl_pose yalnız araç
   hareket edince yayımlanır, duran aracı panel hiç görmezdi. /odom (hız, sim saati), /plan,
   /scan (lidar, TF ile haritaya), /camera/image.
@@ -347,6 +348,10 @@ class Panel(QMainWindow):
                 hint = tuple(verdict["hint_m"])
             self.view.resolve(data.get("id", ""), bool(data.get("accepted")), hint)
         elif kind == "status":
+            n = pt.auth_drops(self.status, data)
+            if n:
+                self.chat.add(*pt.auth_bubble(n))
+                self.rules["AUTH"] += n
             self.status, self.status_t = data, time.monotonic()
         elif kind == "pose":
             self.pose = data

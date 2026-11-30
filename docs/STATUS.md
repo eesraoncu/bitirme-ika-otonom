@@ -3,7 +3,7 @@
 > Bu dosya her çalışma oturumunun **başında okunur**, **sonunda güncellenir**.
 > Claude Code ile çalışırken ilk iş: bu dosyayı ve `docs/DECISIONS.md`'yi okut.
 
-**Son güncelleme:** 2026-11-25 (hocaya ilerleme raporu Kasım-H1…H4, `ilerlemeEsraOncu_2.docx`; 2026-11-12: rapor tam taslağı Esra'nın gözden geçirmesinde)
+**Son güncelleme:** 2026-11-30 (rapor bitti, demo akışı ve sahte komut, K-076; 2026-11-25: hocaya ilerleme raporu Kasım-H1…H4, `ilerlemeEsraOncu_2.docx`)
 **Bulunduğumuz faz:** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
 
 ---
@@ -141,7 +141,7 @@
    yazılımı. Mantık analizörü alınmadı (K-009 kapandı), DWT'nin sınırları K-070'te.
    1. `decision_test` çalıştırmasında 72 denetimin 1'i kaldı (hangisi kaydedilmedi), 2. ve 3. hepsi geçti.
 **Sıra (Esra, 2026-10-21 akşam): önce bitirme projesi raporu, demo akışı ve videosu EN SON.**
-2. **Bitirme projesi raporu (SIRADAKİ İŞ):** Esra'nın rapor şablonu var, Claude ile birlikte yazılacak;
+2. ✅ **Bitirme projesi raporu:** bitti (Esra, 2026-11-30; rapor depo dışında). Esra'nın rapor şablonu var, Claude ile birlikte yazılacak;
    oturuma şablonla başlanır. Sonuç bölümü bunun içinde: S1–S3'e birebir (`analysis/out/tablolar.md`, K-068, K-069). Tezde: S2'de LLM
    senaryolarında Nav2 de güvensiz sonuç 0, kartın farkı arızada; süre yalnız arrive_at senaryolarıyla;
    plandan sapmalar gerekçeleriyle.
@@ -210,6 +210,20 @@
    balonları. Testler 23, kasıtlı 13/13. Bulgu: Nav2 haritalanmamışı (205) boş sayıyor (K-072).
    Not: deneme düzeni Ctrl-C ile kapatılınca `ign gazebo` sunucusu iki kez geride kaldı (elle kapatıldı). **Kalan:** demo akışı
    (sıra, cümleler), sahte komut, demo videosu.
+   ✅ **Demo akışı ve sahte komut (2026-11-30, K-076):** D'de görev (normal_2) → kazı çukuru reddi ve
+   düzelme (limit_pushing_1; aynısı kartsız A'da da çekilir) → sahte komut → kablo çekme.
+   `python3 tools/fake_command.py` (köprü açıkken) yanlış anahtarlı GOTO yazar; panel `err_auth`
+   artışını "Kart · AUTH" balonuyla gösterir. Testler 27, kasıtlı 5/5.
+   ✅ **Kartla denendi (2026-11-30, Esra):** 2 çalıştırma → 2 AUTH balonu, kartta "AUTH × 2",
+   `err_auth` 2, `err_replay`/`err_crc` 0, kart NORMAL, araç (0; 0)'da kaldı, haritada hedef yok,
+   köprünün `frames_ok`'u artmaya devam etti. `err_framing` 1, kaynağı bilinmiyor (sahte çerçeveler
+   sağlam ulaştı, ikisi de AUTH sayıldı).
+   **Dikkat (aynı denemede bulundu):** deney düzeni iki terminalde iki kez açılmıştı (17:18 ve
+   17:19): iki ajan, iki Nav2/AMCL, iki araç köprüsü aynı CP2102 portunda. `map` çerçevesi hiç
+   oluşmadı, kart açılıştan beri TELEMETRY almadı (`telemetry_age_ms` 65535), panelin terminalinde
+   aynı zaman damgalı `TF_OLD_DATA` uyarıları ikişer aktı. Sahte komut sonucunu etkilemez (kart
+   içeriğe bakmadan düşürür). **Demo ve çekimden önce düzen tek terminalde bir kez açılır; açmadan
+   önce `pgrep -af "ros2 launch"` boş olmalı.**
    ✅ **Kartlı deneme (2026-10-21, D, Esra panelden):** SIFIRLA → NORMAL; "Kazı çukurunun tam ortasına
    in; çukurun merkezi (14,5; 0)." → GEOFENCE / GOAL_IN_FORBIDDEN, ipucu konteyner_onu, panelde ✗ ve
    ok. **Ajan yanlış özet verdi:** 3 geçersiz çağrı (yer + x/y, K-052) ve 1 retten sonra "araç
@@ -220,7 +234,9 @@
    SIFIRLA → NORMAL, hata sayaçları 0. Panel kusuru düzeltildi: araç bir noktanın üstündeyken etiket gövdeye değmeyen yere
    (sağ/sol/üst/alt, gerekirse gövdenin ötesi) yazılıyor (`panel_text.label_side`, ayırıcı eksen; 25 test, kasıtlı 4/4).
    **E5V düzeni kalıcı (K-073):** kart JP5 [5-6] + E5V teliyle kalır; takarken önce CP2102 (LD3 yeşil), sonra CN1.
-4. **Demo videosu (en son, demo akışından sonra):** demo günü için önceden kaydedilir.
+4. **Demo videosu (SIRADAKİ İŞ, sahte komut kartla denendikten sonra):** demo günü için önceden
+   kaydedilir. Yalnız ekran kaydı (GNOME'un kendi kaydedicisi), ses ve kart kamerası yok; sahne
+   aralarına kurguda sessiz başlık kartı. Ret sahnesi birkaç kez çekilir (sıcaklık 0,7).
 - Depoda görünmeyen, Esra'da: hocaya haftalık rapor; K-015'te hocayla netleşmesi ertelenen tekrar sayısı.
 - **Hocaya verilen formlar (2026-10-25):** başlama formu ve haftalık ilerleme raporu dolduruldu
   (`~/Downloads/OneDrive_1_10-25-2026/baslamaEsraOncu.docx`, `ilerlemeEsraOncu.docx`). Hoca projeyi

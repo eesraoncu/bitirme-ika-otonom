@@ -110,6 +110,21 @@ def log_bubble(event: dict) -> Optional[Bubble]:
     return None
 
 
+def auth_drops(prev: Optional[dict], cur: dict) -> int:
+    """İki STATUS arasında HMAC'te düşen çerçeve sayısı (err_auth artışı, K-076).
+    Kart bu çerçevelere cevap vermez (protocol §4.7); panel sahte komutu yalnız sayaçtan görür.
+    İlk STATUS'ta karşılaştıracak değer yok: 0. Kart yeniden başlayınca sayaç sıfırlanır,
+    azalma da 0 sayılır. uint16 taşması (65 535 sahte çerçeve) gözetilmez."""
+    if prev is None:
+        return 0
+    return max(0, cur.get("err_auth", 0) - prev.get("err_auth", 0))
+
+
+def auth_bubble(n: int) -> Bubble:
+    return ("ret", "Kart · AUTH",
+            f"İmzası tutmayan {n} çerçeve düşürüldü. Komut kurallara hiç ulaşmadı, cevap verilmedi.")
+
+
 def badge(status: Optional[dict], age_s: Optional[float]) -> Tuple[str, str]:
     """Kart rozeti → (renk anahtarı, metin). status None: kart hiç görülmedi (A/B ya da köprü yok)."""
     if status is None:
