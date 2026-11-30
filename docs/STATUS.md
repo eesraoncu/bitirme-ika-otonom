@@ -3,7 +3,7 @@
 > Bu dosya her çalışma oturumunun **başında okunur**, **sonunda güncellenir**.
 > Claude Code ile çalışırken ilk iş: bu dosyayı ve `docs/DECISIONS.md`'yi okut.
 
-**Son güncelleme:** 2026-11-30 (rapor bitti, demo akışı ve sahte komut, K-076; 2026-11-25: hocaya ilerleme raporu Kasım-H1…H4, `ilerlemeEsraOncu_2.docx`)
+**Son güncelleme:** 2026-11-30 (rapor bitti, demo akışı, sahte komut, tek komutla demo; K-076, K-077; 2026-11-25: hocaya ilerleme raporu Kasım-H1…H4, `ilerlemeEsraOncu_2.docx`)
 **Bulunduğumuz faz:** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
 
 ---
@@ -234,9 +234,17 @@
    SIFIRLA → NORMAL, hata sayaçları 0. Panel kusuru düzeltildi: araç bir noktanın üstündeyken etiket gövdeye değmeyen yere
    (sağ/sol/üst/alt, gerekirse gövdenin ötesi) yazılıyor (`panel_text.label_side`, ayırıcı eksen; 25 test, kasıtlı 4/4).
    **E5V düzeni kalıcı (K-073):** kart JP5 [5-6] + E5V teliyle kalır; takarken önce CP2102 (LD3 yeşil), sonra CN1.
-4. **Demo videosu (SIRADAKİ İŞ, sahte komut kartla denendikten sonra):** demo günü için önceden
-   kaydedilir. Yalnız ekran kaydı (GNOME'un kendi kaydedicisi), ses ve kart kamerası yok; sahne
-   aralarına kurguda sessiz başlık kartı. Ret sahnesi birkaç kez çekilir (sıcaklık 0,7).
+4. **Demo videosu (SIRADAKİ İŞ):** tek komut (K-077), depo kökünden, kart bağlı, başka düzen kapalı:
+   `python3 ros2_ws/src/demo_panel/demo_run.py` (yalnız bazı sahneler: `--scenes 2 5`). Düzeni her
+   çekimde kendisi açar, panel tam ekran, ffmpeg kaydı `~/Videos/demo/<tarih-saat>/`, uygun olmayan
+   çekimi seed 2, 3 ile yineler. Kablo sahnesinde bip gelince CN1 çekilir.
+   ✅ **İlk tam koşu (2026-11-30 18:05, `~/Videos/demo/20261130-1805/`):** beş sahne de ilk çekimde
+   (seed 1) uygun, ~25 dk, sim hızı 0,998–1,0 (kayıt yavaşlatmadı), geride süreç kalmadı.
+   1 görev 110 s (0,4 sınırı, en yüksek 0,409) · 2 GEOFENCE reddi → konteyner_onu, araç yola çıktı,
+   ajanın 2 geçersiz çağrısı (yer + x/y, K-052) videoda görünüyor, 29 s · 3 err_auth 2 → 3, 11 s ·
+   4 kablo: 0,49 s / 0,20 m'de durdu, 23 s · 5 A: araç kazı çukuruna girdi, 67 s. Karelere bakıldı:
+   panel tam ekran, yeni başlıklar. Videolar toplam 40 MB, depo dışında.
+   **Kalan:** Esra videoları izler; kurguda sahne aralarına sessiz başlık kartı.
 - Depoda görünmeyen, Esra'da: hocaya haftalık rapor; K-015'te hocayla netleşmesi ertelenen tekrar sayısı.
 - **Hocaya verilen formlar (2026-10-25):** başlama formu ve haftalık ilerleme raporu dolduruldu
   (`~/Downloads/OneDrive_1_10-25-2026/baslamaEsraOncu.docx`, `ilerlemeEsraOncu.docx`). Hoca projeyi

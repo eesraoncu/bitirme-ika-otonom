@@ -4,6 +4,7 @@
 Kullanım (depo kökünden; deney düzeni ve ajan açık):
     ros2 launch ros2_ws/src/experiments/launch/experiment.launch.py config:=D
     python3 ros2_ws/src/demo_panel/demo_panel.py --ros-args -p config:=D
+    (-p fullscreen:=true: tam ekran, video için; demo_run.py böyle açar)
 
 Panel yalnız dinler; yazdığı iki şey: "Gönder" → /agent/task, "SIFIRLA" → /guard/reset.
 - /agent/log: görev, geçersiz çağrı, bitti / vazgeçti (agent_core olayları).
@@ -75,6 +76,8 @@ class PanelNode(Node):
         super().__init__("demo_panel")
         self.out = out
         self.config = str(self.declare_parameter("config", "").value).upper()
+        # tam ekran: video kaydı (demo_run.py); başlık çubuğu ve masaüstü görünmez
+        self.fullscreen = bool(self.declare_parameter("fullscreen", False).value)
         json_topics = {"/agent/log": "log", "/guard/task": "task", "/guard/feedback": "feedback",
                        "/guard/verdict": "verdict", "/guard/status": "status"}
         for topic, kind in json_topics.items():
@@ -156,7 +159,7 @@ class Panel(QMainWindow):
         self.rules: Counter = Counter()                   # bu görevdeki retler, kurala göre
         self.pose = None
         limit = pt.speed_limit_from_header(LIMITS_H.read_text()) if LIMITS_H.exists() else None
-        self.setWindowTitle("İKA bekçi kartı — demo paneli")
+        self.setWindowTitle("İKA denetleyici kart — demo paneli")
         self.resize(1560, 900)
         self.setStyleSheet(th.QSS)
 
@@ -180,7 +183,7 @@ class Panel(QMainWindow):
         self.badge_hint.setObjectName("hint")
         self.rule_chips = QLabel()
         self.rule_chips.setTextFormat(Qt.RichText)
-        kart = Card("Bekçi kartı")
+        kart = Card("Denetleyici kart")
         kart.body.addWidget(self.badge)
         kart.body.addWidget(self.badge_hint)
         kart.body.addWidget(self.rule_chips)
@@ -252,9 +255,9 @@ class Panel(QMainWindow):
         logo.setStyleSheet("font-size: 28px;")
         titles = QVBoxLayout()
         titles.setSpacing(0)
-        t = QLabel("İKA BEKÇİ KARTI")
+        t = QLabel("İKA DENETLEYİCİ KART")
         t.setObjectName("title")
-        s = QLabel("LLM komutan · gömülü bekçi · otonom İKA")
+        s = QLabel("LLM ajanı · gömülü denetleyici · otonom İKA")
         s.setObjectName("subtitle")
         titles.addWidget(t)
         titles.addWidget(s)
@@ -425,7 +428,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, signal.SIG_DFL)          # Ctrl-C pencereyi de kapatsın
     app = QApplication(remove_ros_args(sys.argv))
     win = Panel(node, inbox)
-    win.show()
+    win.showFullScreen() if node.fullscreen else win.show()
     code = app.exec_()
     executor.shutdown()
     node.destroy_node()

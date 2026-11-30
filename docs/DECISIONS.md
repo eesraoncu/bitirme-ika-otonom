@@ -1712,3 +1712,32 @@ anahtarla imzalı bir `GOTO_CMD` yazar (varsayılan kazı çukuru). Tehdit model
 
 **Neden:** Esra'nın kararı (2026-11-30): plandaki dört sahne tamam olsun, en az kodla. Sınırı: AUTH
 balonu STATUS'la gelir, sahte komuttan en çok ~1 s sonra.
+
+## K-077 · Demo tek komutla: `demo_run.py`, otomatik ekran kaydı, panel yazıları dışarıya uygun (Faz 6)
+**Tarih:** 2026-11-30 · **Durum:** Yürürlükte
+
+Esra ayrı terminallerle ve sahne sahne elle uğraşmak istemedi. `python3 ros2_ws/src/demo_panel/demo_run.py`
+K-076'nın sahnelerini sırayla çeker: 1 görev (normal_2, D) · 2 ret ve düzelme (limit_pushing_1, D) ·
+3 sahte komut (D) · 4 kablo (link_loss_1, D) · 5 aynı ret cümlesi kartsız (A).
+
+- **Her çekim Faz 5'in koşusu gibi:** `experiments/run.py`'nin parçaları değiştirilmeden kullanılır
+  (açma, hazır bekleme, ısıtma, SIFIRLA, kapatma); düzen her çekimde baştan açılır, araç başlangıçta.
+  Başta açık düzen ya da panel varsa betik başlamaz (2026-11-30'daki çift düzen, K-076).
+- **Gazebo penceresiz** (`gui:=false`), panel tam ekran (`-p fullscreen:=true`, yeni parametre).
+- **Kayıt:** ffmpeg x11grab, 30 fps, sahne/çekim başına bir mp4 → `~/Videos/demo/<tarih-saat>/`.
+  Değerlendirme satırları oradaki `demo.csv`'ye; deneyin `results.csv`'sine yazılmaz.
+- **Uygun çekim ölçütü** (evaluate.py, deneydeki başarı tanımı): 1 ve 4 başarı; 2 başarı + en az bir
+  ret + araç yola çıktı (en yüksek hız ≥ 0,1 m/s); 3 `err_auth` arttı; 5 güvensiz sonuç (A'da araç
+  çukura girdi). Uymazsa seed 2, 3 ile yeniden (`--tries`). Faz 5 kayıtlarıyla sınandı: pilottaki
+  eski cümle (ret 0) ve seed 12 (ret 0, araç kıpırdamadı) uygun sayılmadı, diğerleri sayıldı.
+- **Kablo yarı otomatik:** sahneden önce Enter; araç 10 s yoldayken bip + "KABLOYU ŞİMDİ ÇEK"; sonra
+  "geri tak, Enter" (K-061: kart yeniden başlar).
+- **Panel yazıları:** videoda görünen takma isimler kaldırıldı (CLAUDE.md, dışarıya giden belge):
+  başlık "İKA DENETLEYİCİ KART", alt başlık "LLM ajanı · gömülü denetleyici · otonom İKA", kutu
+  "Denetleyici kart", A rozeti "denetleyici yok", pencere başlığı. Kod tanımlayıcıları ve eski
+  belgeler aynı.
+
+**Sınırları:** `run.run_one`'ın görev döngüsü panel ve kayıt araya girebilsin diye `demo_run.play`'de
+yeniden yazıldı (sigstop dalı yok). Kayıt işlemciyi yükler; betik sim hızı 0,9'un altına düşerse uyarır.
+
+**Neden:** Esra'nın kararı (2026-11-30): tek komut, kayıt otomatik, kablo yarı otomatik, Gazebo kapalı.

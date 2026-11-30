@@ -17,7 +17,7 @@ from typing import Optional, Sequence, Tuple
 STATUS_STALE_S = 2.5     # STATUS saniyede bir gelir: 2,5 s gelmezse kartla bağlantı yok sayılır
 LIVE_STALE_S = 2.0       # sim (odom) için aynı ölçüt
 
-CONFIG_NAME = {"A": "bekçi yok", "B": "yalnız Nav2", "C": "kart, gerekçesiz", "D": "kart, gerekçeli"}
+CONFIG_NAME = {"A": "denetleyici yok", "B": "yalnız Nav2", "C": "kart, gerekçesiz", "D": "kart, gerekçeli"}
 
 # Kart rozeti: durum → (renk anahtarı, metin). Renkler theme.py'de.
 BADGE = {
