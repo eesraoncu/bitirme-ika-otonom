@@ -133,7 +133,7 @@ void channel_poll(channel_t *ch, uint32_t now_ms, const channel_board_t *board,
         case FRAME_RX_FRAME:
             /* Karar süresi burada başlar: çerçeve tamamlandı, henüz
              * çözülmedi. HMAC doğrulaması da süreye dahil. */
-            ch->frame_t0 = dwt_cycles();
+            ch->frame_t0 = timing_cycles();
             timing_pin_high();
             on_wire_frame(ch, now_ms, board, handler);
             timing_pin_low();
