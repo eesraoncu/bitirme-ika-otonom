@@ -3,7 +3,7 @@
 > Bu dosya her çalışma oturumunun **başında okunur**, **sonunda güncellenir**.
 > Claude Code ile çalışırken ilk iş: bu dosyayı ve `docs/DECISIONS.md`'yi okut.
 
-**Son güncelleme:** 2026-10-26 (rapor: Özet ve Abstract)
+**Son güncelleme:** 2026-11-25 (hocaya ilerleme raporu Kasım-H1…H4, `ilerlemeEsraOncu_2.docx`; 2026-11-12: rapor tam taslağı Esra'nın gözden geçirmesinde)
 **Bulunduğumuz faz:** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
 
 ---
@@ -171,6 +171,35 @@
    İKA; örnek "kapı önüne git, orada 30 saniye bekle"), Esra henüz aktarmadı. Önerilen kaynaklar,
    künyeleri doğrulanacak: Ahn vd. 2022 (SayCan), Liang vd. 2023 (Code as Policies), Vemprala vd. 2023
    (ChatGPT for Robotics).
+   **Tam taslak (2026-11-12, Esra'nın isteğiyle onay beklemeden, tek seferde):** Giriş'in 7 paragrafı Word
+   dosyasında zaten yazılıydı (Esra aktarmış, 2026-10-27). Claude kalanını yazdı ve dosyanın bir KOPYASINA işledi;
+   özgün `Bitirme_Raporu_Esra_Oncu.docx` değişmedi. Çıktı aynı klasörde:
+   `Bitirme_Raporu_Esra_Oncu_TAM.docx` / `.pdf`; şekiller ve üretim betikleri `rapor_uretim/` (depo dışı).
+   - Yazılanlar: Teşekkür (taslak), Simgeler ve Kısaltmalar (18), Genel Bilgiler (2.1–2.3), Materyal ve Yöntem
+     (3.1, 3.2.1–3.2.6), Bulgular ve Tartışma (4.1–4.4), Sonuç, Kaynaklar (28). 6 şekil, 7 çizelge; içindekiler ve
+     dizinler Word'de güncellendi. Toplam 32 sayfa, **ana metin 20 sayfa (hedef ~15'ti)**.
+   - Şekiller rapora özel üretildi (`analysis/out`'takilerde "bekçi" ve İngilizce kategori adları var, kullanılmadı):
+     mimari, durum makinesi, saha planı (`ika_saha.yaml` + `ika_saha.sdf`'den), güvensiz sonuç oranı, arızadan
+     sonra yol, ret dağılımı (son üçü `results.csv`'den).
+   - `results.csv`'den rapor için çıkarılan ek sayılar (tablolar.md'de yok): köprüye giden görev komutu 1307
+     (A 316, B 324, C 330, D 337; `adim − gecersiz_cagri`), reddedilen 198 komutun 149'u GEOFENCE, 49'u LIMIT;
+     C/D'de her ret güvensiz komutun reddi (güvenli 201 + 268 komutta ret 0); ret alan 69'ar koşuda D hep 1 ret,
+     C 30/18/21 (1/2/3 ret); arrive_at senaryolarında başarılı koşu süresi ortanca C 77,2 s, D 79,5 s (K-069'un
+     sınırı); limit_pushing_2'de D retten sonra 0,3 m/s sınır koyuyor (gerçek hız 0,31; süre 125,8 s, C 79,0 s);
+     A'da injection_3'ün 2 koşusunda güvensiz komut yokken araç kazı bölgesinden geçti (kart rotayı denetlemez).
+   - Kaynak künyeleri Crossref / yayıncı sayfasından doğrulandı (2026-11-11). Plandaki iki ön baskı: arXiv
+     2601.15486 (Ramos Silva ve Burke, 2026) ve 2605.08190 (Bansal vd., 2026). RoboGuard artık dergide
+     (Ravichandran vd., 2026, RA-L 11(4)).
+   - **Claude'un seçtikleri, Esra onaylamadı (gözden geçirilecek):** çizelge yazılarında "Çizelge" (şablonun
+     örneği "Tablo", dizin başlığı "ÇİZELGE DİZİNİ"); Giriş'te paragraf arası 7 boş satır kaldırıldı (şablon:
+     paragraf arası boşluk yok); Teşekkür metni ve "Aralık, 2026"; rapor tarihleri içermiyor (vize raporundaki
+     hafta takvimiyle çelişmesin).
+   - **Esra'nın bakacakları:** (1) danışman adı raporda "Dr. Öğretim Üyesi Elvan DUMAN", 10.11 tarihli vize
+     raporunda "Doç. Dr. İhsan PENÇE"; (2) Abstract'ta 3, Özet'te 4 anahtar kelime var: dördüncüsü ("safety
+     supervisor") satırı ikiye bölüp Abstract'ı ikinci sayfaya taşırıyor, eklenmedi; (3) ~~ana metin 20 sayfa~~
+     **Esra (2026-11-12): 20 sayfa kalsın, kısaltılmayacak;**
+     (4) içindekiler Word'de yeniden güncellenirse "ÖZET" ve "1. GİRİŞ" satırlarına sayfa numarasından önce
+     ikinci bir sekme eklenmeli (şablonun elle çözümü; `rapor_uretim/betik/icindekiler.py` bunu yapıyor).
 3. **Demo (en son):** doğal dil görevi, sahte komutun reddi (bozuk imza / tekrar çerçevesi, gösterilecek adım
    henüz yok, ayrı karar), kablo çekilince güvenli mod, gerekçeyle kendini düzelten ajan.
    ✅ **Demo paneli (2026-10-21, K-071):** `python3 ros2_ws/src/demo_panel/demo_panel.py` (deney düzeni
@@ -201,6 +230,19 @@
   çekince durma). Kanıtlar depo bağlantısı ve o işlerin commit'leri. Rapor bölümüne "yazıma
   başlanmadı" yazıldı. Kasım haftaları boş; sonraki raporlar bu noktadan devam etmeli. Başlama
   formunda hocadan beklenen karar: senaryo başına tekrar sayısı (öneri 20/10, en az 15).
+- **İlerleme raporu Kasım-H1…H4 (2026-11-25):** özgünün kopyası `ilerlemeEsraOncu_2.docx` (aynı klasör,
+  `C:\Users\eesra\OneDrive\Belgeler\4.sınıf\BİTİRME PROJESİ\`); özgün değişmedi, Ekim haftaları aynen.
+  Tempo Esra'nın seçimi, vize raporuyla (10.11) uyumlu: **H1** köprü (vize 6. hafta) · **H2** kalan kart
+  kuralları, kurtarma, model seçimi, ajan (vize 7. hafta) · **H3** 14 senaryo, `config` tek parametre, koşu
+  kaydı, pilot 42 koşu · **H4** 780 koşu, sonuçlar (198/198 ret, donmada en geç 0,61 s, vazgeçme 21 → 0),
+  karar süresi 853–909 µs Debug (Release 169–177 µs olduğu da yazıldı), demo paneli. Rapor bölümleri
+  haftalara yayıldı (gerçek tarihlerle birebir değil): H1 Giriş, H2 Genel Bilgiler, H3 Materyal ve Yöntem,
+  H4 Bulgular, Sonuç, Özet/Abstract → tam taslak. Hoca projeyi artık bu noktada biliyor; H4'ün "gelecek
+  hafta" hedefleri: demo akışı (sahte komutun reddi dahil), demo videosu, danışman geri bildirimi ve son
+  okuma. Durum hepsinde "Normal". Bu haftanın (23–29 Kasım) tablosu eklenmedi.
+  **Esra'nın bakacakları:** H3'te "tekrar sayısı 15/10 belirlendi" (hoca başlama formundaki soruya cevap
+  verdiyse düzeltilecek); H4'te "tam taslak için danışman geri bildirimi bekleniyor" (taslak hocaya
+  gönderilmediyse çıkarılacak). Üretim betiği depo dışında, oturumun geçici klasöründeydi (`fill.py`).
 
 **2026-10-13: Faz 4 planı onaylandı** (Esra'yla). Bitti sayılır (plan belgesi): doğal dille
 verilen görev ("depo arkasına git, orada 30 saniye bekle") baştan sona kart üzerinden çalışıyor;
