@@ -1683,3 +1683,42 @@ gerektiğinde araya giren birime bu ad verilir; kartın işi (süzmek, reddetmek
 - *controller:* sözlük karşılığı, ama kontrol mühendisliğinde aracı süren birimi (ör. Nav2
   controller) çağrıştırır; kart aracı sürmüyor.
 - *safety monitor:* yalnız izleyen bir birim gibi okunur; kart komutu reddediyor ve aracı durduruyor.
+
+---
+
+## K-075 · Platform katmanı: kartın kodu ST'den ayrılır, sanal kart aynı kodla çalışır
+**Tarih:** 2026-12-01 · **Durum:** Yürürlükte · **Dal:** `gelistirme` (teslim sonrası, `v1.0-teslim`'e girmez)
+
+Kartın C kodu PC'de de derlenip **sanal kart** (SIL, software-in-the-loop) olarak çalışacak. Bunun için
+donanıma dokunan her iş bir sözleşmenin (`.h`) arkasında durur; sözleşmenin iki uygulaması vardır:
+kartta `firmware/app/` içinde (HAL ile), PC'de `firmware/host/` içinde (Linux ile).
+
+- Sözleşmesi zaten olanlar: `links/serial_link.h`, `links/can_link.h`, `rules/heartbeat/heartbeat.h`.
+- Yeni: `app/platform/platform.h` (zaman, rastgele sayı, durum ışığı, açılış testi, kurtarılamaz hata);
+  kart tarafı `platform_stm32.c`. Faz 2.4'ün CAN hat testi `app.c`'den oraya aynen taşındı.
+- `timing/timing.h` markasız: `timing_init`, `timing_cycles`, `timing_pin_high/low`, `timing_record`.
+  Kart tarafı `timing/dwt.c`; `dwt.h` kaldırıldı.
+- PC'ye özgü dosyalar `firmware/app/` **dışında** durur: CubeIDE (`.cproject`) `app/`'in içindeki her
+  `.c` dosyasını derliyor, Linux kodu oraya konursa kartın derlemesi bozulur.
+
+**Neden:** Esra'nın kararı (2026-12-01, "Yol 1"). Kuralların, protokolün ve imzanın kodu iki ortamda
+birebir aynı kalır: sanal kartın kararı gerçek kartın kararıyla aynı koddan gelir. Aynı düzen ileride
+NUCLEO-H7A3ZI-Q'ya taşımayı da tek klasörlük işe indirir.
+- *Seçilmeyen, "sahte HAL":* kartın koduna dokunmadan PC'de ST'nin `main.h`, `fdcan.h`… başlıklarını
+  taklit etmek. Kart yazılımı hiç değişmezdi, ama ST'nin türlerini taklit etmek kırılgan ve yanıltıcı;
+  H7A3'te iş ikiye katlanırdı.
+
+**Bedeli:**
+- Kartın yazılımı değişti; kartta yeniden derlenip `link_test` + `decision_test` ile sınanması gerekir
+  (önce flash'ın salt okunur yedeği, yükleme Esra'nın onayıyla).
+- Sayaç ve pin artık satır içi değil, sıradan fonksiyon: ölçülen karar süresine bir çağrının maliyeti
+  (birkaç çevrim, ~0,1 µs) eklenir. Tezdeki karar süreleri (K-070) `v1.0-teslim` yazılımına aittir.
+- Kod yer değiştirdiği için RAM'deki değişkenlerin (`goto_timing`, `can_test_result`) adresi değişir;
+  salt okumada adres `.map` dosyasından alınır.
+- Sanal kartta CAN telinin zamanlaması ve donanım zamanlayıcısının kesinliği yoktur; karar süresi PC'de
+  anlamsızdır. Bunlar yalnız gerçek kartla ölçülür.
+
+**Doğrulama (2026-12-01, adım 1):** ST başlığı içeren dosyalar yalnız beş kart dosyası (`serial_link.c`,
+`can_link.c`, `heartbeat.c`, `dwt.c`, `platform_stm32.c`). Kalan 17 dosya (`app.c` dahil) WSL'de gcc 13.3
+ile testlerin bayraklarıyla (`-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror`)
+derlendi. PC testleri 278/278. Kartın CubeIDE derlemesi henüz yapılmadı.

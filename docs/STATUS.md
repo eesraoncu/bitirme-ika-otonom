@@ -3,12 +3,43 @@
 > Bu dosya her çalışma oturumunun **başında okunur**, **sonunda güncellenir**.
 > Claude Code ile çalışırken ilk iş: bu dosyayı ve `docs/DECISIONS.md`'yi okut.
 
-**Son güncelleme:** 2026-11-25 (hocaya ilerleme raporu Kasım-H1…H4, `ilerlemeEsraOncu_2.docx`; 2026-11-12: rapor tam taslağı Esra'nın gözden geçirmesinde)
-**Bulunduğumuz faz:** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
+**Son güncelleme:** 2026-12-01 (teslim sürümü `v1.0-teslim` donduruldu; `gelistirme` dalında sanal kartın 1. adımı, platform katmanı, K-075)
+**Bulunduğumuz faz:** **Bitirme projesi teslim sürümü `v1.0-teslim` (2026-12-01, `main`); hoca görüp onaylarsa bu hâliyle teslim edilir. Teslim sonrası geliştirme `gelistirme` dalında (aşağıda).** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
 
 ---
 
 ## Şu an ne yapılıyor
+
+**2026-12-01: Teslim sürümü donduruldu, teslim sonrası geliştirme başladı.**
+- **Teslim:** bekleyen STATUS notları commit'lendi, `v1.0-teslim` etiketi kondu. GitHub'daki README
+  düzenlemesi (2026-11-03, Esra web'den) rebase ile alındı, etiket onu da içeriyor; `main` ve etiket
+  GitHub'a gönderildi. Esra projeyi hocaya gösterecek: "tamam" derse ekleme yapılmadan bu hâli
+  teslim edilir; ek isterse `v1.0-teslim`'den devam edilir. **Hoca sunumuna kadar karta dokunulmaz.**
+- **Geliştirme `gelistirme` dalında** (`main`'e dokunulmaz). Amaç araştırma değil, ürün: kurulabilir,
+  kullanılabilir, LinkedIn'de paylaşılabilir. Yol haritası (Esra kabul etti):
+  1. **Temel:** sanal kart (SIL), Docker, İngilizce README
+  2. **Görünür kısım:** web paneli, saha editörü
+  3. **Gösteriş:** çoklu ortam, filo, sesli komut; ardından video
+  Sonra düşünülecekler: NUCLEO-H7A3ZI-Q (Esra'da var) araç düğümü ya da ikinci araç; Claude API
+  (Pro aboneliği API'yi kapsamaz, Console hesabı ve kredi gerekir; ayardan seçilen model, yerel varsayılan).
+- **Sanal kart, adım 1 bitti (K-075, `abf90e8`):** platform katmanı. `app.c` ve `timing.h` ST'den
+  bağımsız; ST başlığı içeren dosyalar yalnız `links/serial_link.c`, `links/can_link.c`,
+  `rules/heartbeat/heartbeat.c`, `timing/dwt.c`, `platform/platform_stm32.c`. Kalan 17 dosya WSL gcc ile
+  testlerin bayraklarıyla derlendi; PC testleri (`firmware/tests`, `shared/protocol/tests`) 278/278.
+  **Doğrulanmadı:** kartın CubeIDE derlemesi (Windows'ta ARM derleyicisi yok).
+- **Sırada (Windows, karta dokunmadan):** adım 2, `firmware/host/` iskeleti (`main.c` döngüsü, beş kart
+  dosyasının PC ikizleri, `Makefile`; sanal kart açılıp HOLD'da bekler); adım 3 sanal seri port (pty) ve
+  `link.py`'de port yollarının ortam değişkeniyle değişebilmesi (varsayılan aynı); adım 4 bellekte CAN ve
+  kalp atışı; adım 5 `link_test` / `decision_test` sanal karta karşı.
+- **Ubuntu'ya geçince (karta dokunan adımlar, sırayla, Esra'nın onayıyla):** (1) CubeIDE derlemesi
+  (salt derleme); (2) kartın flash'ının salt okunur yedeği (eskiye dönüş için); (3) yeni yazılımın
+  yüklenip `link_test` + `decision_test`; (4) sanal kartın köprü ve simülasyonla denemesi.
+  **Dikkat:** kod yer değiştirdiği için `goto_timing` gibi değişkenlerin RAM adresi değişir; eski adres
+  (`0x20000640`, K-070) yeni yazılımda geçmez, adres derlemenin `.map` dosyasından alınır.
+- **Ortam (Windows):** WSL'de Ubuntu 24.04, gcc 13.3, make 4.3, python3-pytest (Esra kurdu, 2026-12-01).
+  PC testleri: `wsl -e sh -c "cd /mnt/c/bitirme-ika-otonom && python3 -m pytest firmware/tests shared/protocol/tests -q"`.
+- **Çalışma biçimi (Esra, 2026-12-01):** yeni kavram sıfırdan, önce günlük hayattan benzetmeyle
+  anlatılır; seçenek sorarken her seçeneğin ne demek olduğu da açıklanır.
 
 **2026-10-15: Faz 5 başladı** (deneyler). Esra'yla verilen kararlar:
 - Sıcaklık 0,7, seed = tekrar numarası (K-053).
