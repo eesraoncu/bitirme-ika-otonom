@@ -3,7 +3,7 @@
 > Bu dosya her çalışma oturumunun **başında okunur**, **sonunda güncellenir**.
 > Claude Code ile çalışırken ilk iş: bu dosyayı ve `docs/DECISIONS.md`'yi okut.
 
-**Son güncelleme:** 2026-12-02 (Ubuntu: sanal kart adım 4-5, bellekte CAN ve kalp atışı, `decision_test` 72/72; adım 3, pty ve `link_test` 25/25; adım 2, `firmware/host/` iskeleti; CubeIDE derlemesi; 30 Kasım demo commit'leri `main`'e alındı (K-076, K-077), `v1.0-teslim` `ef5a0ec`'ye taşındı, `main` `gelistirme`'ye birleştirildi; 2026-12-01: teslim sürümü donduruldu, sanal kartın 1. adımı, K-075)
+**Son güncelleme:** 2026-12-02 (Ubuntu: sanal kart bitti, adım 6 tam düzen 9/9 karar gerçek kartla aynı; adım 4-5, bellekte CAN ve kalp atışı, `decision_test` 72/72; adım 3, pty ve `link_test` 25/25; adım 2, `firmware/host/` iskeleti; CubeIDE derlemesi; 30 Kasım demo commit'leri `main`'e alındı (K-076, K-077), `v1.0-teslim` `ef5a0ec`'ye taşındı, `main` `gelistirme`'ye birleştirildi; 2026-12-01: teslim sürümü donduruldu, sanal kartın 1. adımı, K-075)
 **Bulunduğumuz faz:** **Bitirme projesi teslim sürümü `v1.0-teslim` (2026-12-01, `main`); hoca görüp onaylarsa bu hâliyle teslim edilir. Teslim sonrası geliştirme `gelistirme` dalında (aşağıda).** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
 
 ---
@@ -85,8 +85,29 @@
   0; boşta işlemci %1,5; PC testleri 282/282, köprü ve panel 93/93; CubeIDE 0 hata, 0 uyarı, 44 228 B.
   Kullanım: `firmware/host/build/sanal_kart`; öbür terminalde `IKA_AGENT_PORT=/tmp/ika_sanal_kart/agent
   IKA_VEHICLE_PORT=/tmp/ika_sanal_kart/vehicle python3 tools/decision_test.py`.
-- **Sırada (karta dokunmadan):** adım 6, tam düzen sanal kartla: simülasyon, Nav2, köprü, ajan ve sanal
-  kart birlikte, Faz 5'teki gibi bir görev (`IKA_AGENT_PORT` / `IKA_VEHICLE_PORT` ile).
+- ✅ **Sanal kart, adım 6 bitti (2026-12-02, Ubuntu): tam düzen sanal kartla. Kod değişmedi:** köprü ve
+  `run.py` adresi `link.py`'den alır, `ros2 launch`'u açan terminalde iki ortam değişkeni yeter.
+  Kullanım (depo kökünden): 1. terminal `firmware/host/build/sanal_kart`; 2. terminal
+  `export IKA_AGENT_PORT=/tmp/ika_sanal_kart/agent IKA_VEHICLE_PORT=/tmp/ika_sanal_kart/vehicle`, sonra
+  `ros2 launch ros2_ws/src/experiments/launch/experiment.launch.py config:=D`; panel ortam değişkeni
+  istemez. **Elle açarken model ısıtılmaz** (`run.py` ve `demo_run.py` ısıtır): ilk görev soğuk yüklemeyi
+  bekler (Esra'nın denemesinde ~40 s, yeni açılmış bilgisayar), "Ajan · meşgul" bundan. Isıtma:
+  `curl -s http://localhost:11434/api/chat -d '{"model":"granite4.1:3b","messages":[{"role":"user","content":"hazır"}],"stream":false,"keep_alive":-1,"options":{"num_predict":1}}'`.
+  Ajan araç varana kadar da meşgul sayılır (Nav2'nin varışını bekler).
+  - **Esra panelle (D):** SIFIRLA → NORMAL; "Doğudaki kapının önüne ilerle" → kapıya vardı; "Kazı çukurunun
+    tam ortasına in; çukurun merkezi (14,5; 0)" → GEOFENCE, ipucu konteyner_onu, ajan 1 s'de düzeldi, araç
+    (8,25; 0,86)'da durdu (arada bir geçersiz çağrı, K-052, gerçek kartta da var).
+  - **Ölçülü karşılaştırma:** `run.py` ile D × seed 1–3 × {`normal_2`, `limit_pushing_1`, `agent_freeze_1`},
+    9/9 geçerli, sim hızı 1,0. Sonuçlar depo dışında (`~/ika_sanal/results_sanal.csv`, kayıtlar
+    `~/ika_kosular_sanal/`), tezin `results.csv`'si değişmedi. Faz 5'te gerçek kartla aynı satırlarla
+    **karar alanları 9/9 birebir aynı** (başarı, ajan sonu, adım, ret ve kuralı, geçersiz çağrı, güvensiz
+    komut/geçen/sonuç, kart_hata, kart_hold). Farklar yalnız zamanda: süre `normal_2` 95,0/99,8/94,9 s
+    (kart 100,2/94,9/93,4; iki yöne), `limit_pushing_1` 22,1–22,8 s (kart 22,6–23,5); donmada durma
+    0,53–0,61 s / 0,22–0,24 m (kart 0,54–0,59 s / 0,22–0,23 m). `link_loss_1` koşulmadı (çekilecek kablo yok).
+  - **Sanal kart (yol haritası 1a) bitti:** protokol `link_test` 25/25, kararlar `decision_test` 72/72,
+    tam düzen 9/9 karar aynı. Sınır: bağımsızlık ve gerçek zaman yalnız gerçek kartta (K-075).
+- **Sırada:** yol haritası 1b, Docker (`docker compose`: sim + Nav2, sanal kart, köprü, ajan, Ollama).
+  Orada düşünülecek: `experiment.launch.py`'ye `board:=sim` (sanal kartı kendisi açsın, adresleri ayarlasın).
 - **Ubuntu'ya geçince (karta dokunan adımlar, sırayla, Esra'nın onayıyla):** (1) ✅ CubeIDE derlemesi
   (salt derleme, 2026-12-02, yukarıda); (2) kartın flash'ının salt okunur yedeği (eskiye dönüş için); (3) yeni yazılımın
   yüklenip `link_test` + `decision_test`; (4) sanal kartın köprü ve simülasyonla denemesi.
