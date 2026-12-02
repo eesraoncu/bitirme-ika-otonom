@@ -12,8 +12,8 @@
  * gecikir; karar süresi zaten yalnız gerçek kartta ölçülür (K-070, K-075).
  *
  * Seri kanallar pty (adım 3, serial_link_host.c): köprü ve araçlar
- * /tmp/ika_sanal_kart/agent ve vehicle'a bağlanır. CAN ve kalp atışı henüz
- * boş (adım 4): kart HOLD'dan çıkmaz. Ctrl-C kapatır. */
+ * /tmp/ika_sanal_kart/agent ve vehicle'a bağlanır. CAN bellekte iki kuyruk,
+ * kalp atışı PC'nin saatiyle 500 ms (adım 4). Ctrl-C kapatır. */
 #define _POSIX_C_SOURCE 200809L
 
 #include <signal.h>
