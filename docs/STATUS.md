@@ -37,13 +37,19 @@
   bağımsız; ST başlığı içeren dosyalar yalnız `links/serial_link.c`, `links/can_link.c`,
   `rules/heartbeat/heartbeat.c`, `timing/dwt.c`, `platform/platform_stm32.c`. Kalan 17 dosya WSL gcc ile
   testlerin bayraklarıyla derlendi; PC testleri (`firmware/tests`, `shared/protocol/tests`) 278/278.
-  **Doğrulanmadı:** kartın CubeIDE derlemesi (Windows'ta ARM derleyicisi yok).
-- **Sırada (Windows, karta dokunmadan):** adım 2, `firmware/host/` iskeleti (`main.c` döngüsü, beş kart
+  ✅ **CubeIDE derlemesi (Ubuntu, 2026-12-02):** temiz derleme (`-cleanBuild`), 57 C dosyası, 0 hata,
+  0 uyarı. text 43 868 → 44 228 B (+360), bss 3 908 → 3 916 B (+8). Yeni adresler (`.map`):
+  `goto_timing` `0x20000610` (eski `0x20000640`), `can_test_result` `0x200008e0` (eski `0x20000418`);
+  depodaki araçlar bu adresleri sabit yazmıyor. Derlemeden önce kartta çalışan yazılımın derlemesi
+  (14 Ekim, tutarlılık kuralı dahil, K-070'te flash'la aynı) depo dışına kopyalandı:
+  `~/firmware_yedek/v1.0-teslim_Debug_20261014/` (`firmware.elf/.map/.list`, sha256 aynı).
+  **Doğrulanmadı:** yeni yazılımın kartta çalışması (flash yedeği + yükleme + testler, hoca sunumundan sonra).
+- **Sırada (karta dokunmadan; Ubuntu'da WSL gerekmez):** adım 2, `firmware/host/` iskeleti (`main.c` döngüsü, beş kart
   dosyasının PC ikizleri, `Makefile`; sanal kart açılıp HOLD'da bekler); adım 3 sanal seri port (pty) ve
   `link.py`'de port yollarının ortam değişkeniyle değişebilmesi (varsayılan aynı); adım 4 bellekte CAN ve
   kalp atışı; adım 5 `link_test` / `decision_test` sanal karta karşı.
-- **Ubuntu'ya geçince (karta dokunan adımlar, sırayla, Esra'nın onayıyla):** (1) CubeIDE derlemesi
-  (salt derleme); (2) kartın flash'ının salt okunur yedeği (eskiye dönüş için); (3) yeni yazılımın
+- **Ubuntu'ya geçince (karta dokunan adımlar, sırayla, Esra'nın onayıyla):** (1) ✅ CubeIDE derlemesi
+  (salt derleme, 2026-12-02, yukarıda); (2) kartın flash'ının salt okunur yedeği (eskiye dönüş için); (3) yeni yazılımın
   yüklenip `link_test` + `decision_test`; (4) sanal kartın köprü ve simülasyonla denemesi.
   **Dikkat:** kod yer değiştirdiği için `goto_timing` gibi değişkenlerin RAM adresi değişir; eski adres
   (`0x20000640`, K-070) yeni yazılımda geçmez, adres derlemenin `.map` dosyasından alınır.
