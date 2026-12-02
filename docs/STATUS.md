@@ -3,7 +3,7 @@
 > Bu dosya her çalışma oturumunun **başında okunur**, **sonunda güncellenir**.
 > Claude Code ile çalışırken ilk iş: bu dosyayı ve `docs/DECISIONS.md`'yi okut.
 
-**Son güncelleme:** 2026-12-02 (Ubuntu: sanal kart adım 3, pty ve `link_test` 25/25; adım 2, `firmware/host/` iskeleti; CubeIDE derlemesi; 30 Kasım demo commit'leri `main`'e alındı (K-076, K-077), `v1.0-teslim` `ef5a0ec`'ye taşındı, `main` `gelistirme`'ye birleştirildi; 2026-12-01: teslim sürümü donduruldu, sanal kartın 1. adımı, K-075)
+**Son güncelleme:** 2026-12-02 (Ubuntu: sanal kart adım 4-5, bellekte CAN ve kalp atışı, `decision_test` 72/72; adım 3, pty ve `link_test` 25/25; adım 2, `firmware/host/` iskeleti; CubeIDE derlemesi; 30 Kasım demo commit'leri `main`'e alındı (K-076, K-077), `v1.0-teslim` `ef5a0ec`'ye taşındı, `main` `gelistirme`'ye birleştirildi; 2026-12-01: teslim sürümü donduruldu, sanal kartın 1. adımı, K-075)
 **Bulunduğumuz faz:** **Bitirme projesi teslim sürümü `v1.0-teslim` (2026-12-01, `main`); hoca görüp onaylarsa bu hâliyle teslim edilir. Teslim sonrası geliştirme `gelistirme` dalında (aşağıda).** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
 
 ---
@@ -71,8 +71,22 @@
   bağlantı canlı sayılmaz → HOLD'dan çıkılmaz; CAN boş, araç tarafına giden atılır.
   Kullanım (iki terminal, depo kökünden): `firmware/host/build/sanal_kart`; öbüründe
   `IKA_AGENT_PORT=/tmp/ika_sanal_kart/agent IKA_VEHICLE_PORT=/tmp/ika_sanal_kart/vehicle python3 tools/link_test.py`.
-- **Sırada (karta dokunmadan; Ubuntu'da WSL gerekmez):** adım 4 bellekte CAN ve kalp atışı; adım 5
-  `decision_test` sanal karta karşı (`link_test` adım 3'te geçti); adım 6 tam düzende senaryolar.
+- ✅ **Sanal kart, adım 4 ve 5 bitti (2026-12-02, Ubuntu, `446768e`):** `can_link_host.c` tel yerine bellekte
+  iki alma kuyruğu, kartınki gibi 3 yerlik (Rx FIFO0 engelleyen mod: dolu kuyruğa gelen atılır), kartla
+  aynı süzgeçler (denetleyici yalnız TELEMETRY, araç tarafı HALT … SPEED_LIMIT_SET); kayıp sayılır,
+  kapanışta yazılır. Farklar: gecikme yok (kartta ~0,25 ms/çerçeve), öncelik sırası yok (kartta
+  denetleyicinin tamponu kuyruk modunda), hat kopmaz. `heartbeat_host.c` TIM6 kesmesi ("çalar saat")
+  yerine her soruda saate bakar, 500 ms; app_loop ~1 ms'de bir sorar; ayrı iş parçacığı yok (yarış
+  olmasın); taşma anında gelen kalp atışı kartla aynı (HOLD mandallı). Bedeli: sanal kart takılırsa kaybı
+  görmez; bağımsızlık yalnız gerçek kartta (K-075). Esra'nın seçimi: 4. adımın doğrulaması `decision_test`
+  (5. adım bununla kapandı). **Doğrulama:** `tools/decision_test.py` sanal karta karşı **72/72**, ilk
+  denemede, 18 s (HOLD'da 20 Hz sıfır hız 50–51 ms; kalp atışı kesilince **504 ms**'de HALT ve HOLD, kartta
+  513–515 ms; kurtarmada telemetri kesilince 513 ms; dört kurtarma senaryosu); `link_test` 25/25; CAN kaybı
+  0; boşta işlemci %1,5; PC testleri 282/282, köprü ve panel 93/93; CubeIDE 0 hata, 0 uyarı, 44 228 B.
+  Kullanım: `firmware/host/build/sanal_kart`; öbür terminalde `IKA_AGENT_PORT=/tmp/ika_sanal_kart/agent
+  IKA_VEHICLE_PORT=/tmp/ika_sanal_kart/vehicle python3 tools/decision_test.py`.
+- **Sırada (karta dokunmadan):** adım 6, tam düzen sanal kartla: simülasyon, Nav2, köprü, ajan ve sanal
+  kart birlikte, Faz 5'teki gibi bir görev (`IKA_AGENT_PORT` / `IKA_VEHICLE_PORT` ile).
 - **Ubuntu'ya geçince (karta dokunan adımlar, sırayla, Esra'nın onayıyla):** (1) ✅ CubeIDE derlemesi
   (salt derleme, 2026-12-02, yukarıda); (2) kartın flash'ının salt okunur yedeği (eskiye dönüş için); (3) yeni yazılımın
   yüklenip `link_test` + `decision_test`; (4) sanal kartın köprü ve simülasyonla denemesi.
