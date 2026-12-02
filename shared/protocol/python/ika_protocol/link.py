@@ -6,6 +6,7 @@ Testler (tools/link_test.py, decision_test.py, unplug_test.py) ve köprü
 """
 from __future__ import annotations
 
+import os
 import struct
 import termios
 import threading
@@ -20,9 +21,14 @@ from . import frame as fr
 from . import messages as m
 
 ROOT = Path(__file__).resolve().parents[4]   # depo kökü
-AGENT_PORT = "/dev/serial/by-id/usb-STMicroelectronics_STLINK-V3_003B00163235511037333439-if02"
-VEHICLE_PORT = ("/dev/serial/by-id/"
-                "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0")
+# Gerçek kartın kalıcı adları. Sanal kart (firmware/host, K-075) için ortam değişkeniyle değişir:
+#   IKA_AGENT_PORT=/tmp/ika_sanal_kart/agent IKA_VEHICLE_PORT=/tmp/ika_sanal_kart/vehicle
+# Ayarlanmamış ya da boşsa gerçek kart. Köprü ve araçlar adresi buradan alır.
+BOARD_AGENT_PORT = "/dev/serial/by-id/usb-STMicroelectronics_STLINK-V3_003B00163235511037333439-if02"
+BOARD_VEHICLE_PORT = ("/dev/serial/by-id/"
+                      "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0")
+AGENT_PORT = os.environ.get("IKA_AGENT_PORT") or BOARD_AGENT_PORT
+VEHICLE_PORT = os.environ.get("IKA_VEHICLE_PORT") or BOARD_VEHICLE_PORT
 KEY_FILE = ROOT / "secrets" / "hmac_key.bin"   # depoya girmez (CLAUDE.md)
 
 HELLO_BROADCAST_WAIT_S = 1.2   # kart oturum kurulana kadar 500 ms'de bir yayınlar

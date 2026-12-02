@@ -11,8 +11,9 @@
  * 50 ms sıfır hız) için fazlasıyla yeter. Bedeli: kararlar en çok 1 ms
  * gecikir; karar süresi zaten yalnız gerçek kartta ölçülür (K-070, K-075).
  *
- * Adım 2 (iskelet): seri, CAN ve kalp atışı boş, kablosu takılmamış kart
- * gibi. Kart açılır, ışığı yanıp söner ve HOLD'da bekler. Ctrl-C kapatır. */
+ * Seri kanallar pty (adım 3, serial_link_host.c): köprü ve araçlar
+ * /tmp/ika_sanal_kart/agent ve vehicle'a bağlanır. CAN ve kalp atışı henüz
+ * boş (adım 4): kart HOLD'dan çıkmaz. Ctrl-C kapatır. */
 #define _POSIX_C_SOURCE 200809L
 
 #include <signal.h>
@@ -35,6 +36,10 @@ int main(void)
     sigemptyset(&sa.sa_mask);
     (void)sigaction(SIGINT, &sa, NULL);
     (void)sigaction(SIGTERM, &sa, NULL);
+
+    /* Çıktı bir dosyaya ya da başka programa gidince de her satır hemen
+     * yazılsın (varsayılan: biriktirip kapanışta yazmak). */
+    (void)setvbuf(stdout, NULL, _IOLBF, 0);
 
     printf("sanal kart açılıyor (Ctrl-C ile kapanır)\n");
     app_init();
