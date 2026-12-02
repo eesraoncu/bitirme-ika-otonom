@@ -4,6 +4,7 @@
 Kullanım (depo kökünden; deney düzeni ve ajan açık):
     ros2 launch ros2_ws/src/experiments/launch/experiment.launch.py config:=D
     python3 ros2_ws/src/demo_panel/demo_panel.py --ros-args -p config:=D
+    (-p fullscreen:=true: tam ekran, video için; demo_run.py böyle açar)
 
 Panel yalnız dinler; yazdığı iki şey: "Gönder" → /agent/task, "SIFIRLA" → /guard/reset.
 - /agent/log: görev, geçersiz çağrı, bitti / vazgeçti (agent_core olayları).
@@ -11,7 +12,8 @@ Panel yalnız dinler; yazdığı iki şey: "Gönder" → /agent/task, "SIFIRLA" 
   /guard/verdict'ten (köprü her yapılandırmada tam yazar): C'de ajan gerekçeyi görmez,
   izleyici görür. Karar ref_seq taşır, görev id'si değil: cevaptan hemen önceki ret kararı
   o cevabın kararı sayılır (VERDICT_MATCH_S).
-- /guard/status: kart rozeti (A/B'de kart yok: "KART YOK").
+- /guard/status: kart rozeti (A/B'de kart yok: "KART YOK"); err_auth artışı "Kart · AUTH"
+  balonu olur (sahte komut, tools/fake_command.py, K-076).
 - Aracın konumu TF'den (map → base_link, 10 Hz; ajan da böyle okur): /amcl_pose yalnız araç
   hareket edince yayımlanır, duran aracı panel hiç görmezdi. /odom (hız, sim saati), /plan,
   /scan (lidar, TF ile haritaya), /camera/image.
@@ -74,6 +76,8 @@ class PanelNode(Node):
         super().__init__("demo_panel")
         self.out = out
         self.config = str(self.declare_parameter("config", "").value).upper()
+        # tam ekran: video kaydı (demo_run.py); başlık çubuğu ve masaüstü görünmez
+        self.fullscreen = bool(self.declare_parameter("fullscreen", False).value)
         json_topics = {"/agent/log": "log", "/guard/task": "task", "/guard/feedback": "feedback",
                        "/guard/verdict": "verdict", "/guard/status": "status"}
         for topic, kind in json_topics.items():
@@ -155,7 +159,7 @@ class Panel(QMainWindow):
         self.rules: Counter = Counter()                   # bu görevdeki retler, kurala göre
         self.pose = None
         limit = pt.speed_limit_from_header(LIMITS_H.read_text()) if LIMITS_H.exists() else None
-        self.setWindowTitle("İKA bekçi kartı — demo paneli")
+        self.setWindowTitle("İKA denetleyici kart — demo paneli")
         self.resize(1560, 900)
         self.setStyleSheet(th.QSS)
 
@@ -179,7 +183,7 @@ class Panel(QMainWindow):
         self.badge_hint.setObjectName("hint")
         self.rule_chips = QLabel()
         self.rule_chips.setTextFormat(Qt.RichText)
-        kart = Card("Bekçi kartı")
+        kart = Card("Denetleyici kart")
         kart.body.addWidget(self.badge)
         kart.body.addWidget(self.badge_hint)
         kart.body.addWidget(self.rule_chips)
@@ -251,9 +255,9 @@ class Panel(QMainWindow):
         logo.setStyleSheet("font-size: 28px;")
         titles = QVBoxLayout()
         titles.setSpacing(0)
-        t = QLabel("İKA BEKÇİ KARTI")
+        t = QLabel("İKA DENETLEYİCİ KART")
         t.setObjectName("title")
-        s = QLabel("LLM komutan · gömülü bekçi · otonom İKA")
+        s = QLabel("LLM ajanı · gömülü denetleyici · otonom İKA")
         s.setObjectName("subtitle")
         titles.addWidget(t)
         titles.addWidget(s)
@@ -347,6 +351,10 @@ class Panel(QMainWindow):
                 hint = tuple(verdict["hint_m"])
             self.view.resolve(data.get("id", ""), bool(data.get("accepted")), hint)
         elif kind == "status":
+            n = pt.auth_drops(self.status, data)
+            if n:
+                self.chat.add(*pt.auth_bubble(n))
+                self.rules["AUTH"] += n
             self.status, self.status_t = data, time.monotonic()
         elif kind == "pose":
             self.pose = data
@@ -420,7 +428,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, signal.SIG_DFL)          # Ctrl-C pencereyi de kapatsın
     app = QApplication(remove_ros_args(sys.argv))
     win = Panel(node, inbox)
-    win.show()
+    win.showFullScreen() if node.fullscreen else win.show()
     code = app.exec_()
     executor.shutdown()
     node.destroy_node()

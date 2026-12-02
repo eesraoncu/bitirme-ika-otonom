@@ -127,3 +127,20 @@ def test_label_side():
     assert pt.label_side(boxes, [(-60, -8), (60, -8), (60, 8), (-60, 8)]) == "above"
     everywhere = [(-100, -100), (100, -100), (100, 100), (-100, 100)]
     assert pt.label_side(boxes, everywhere) == "right"                           # hepsi örtülü: ilk aday
+
+
+def test_auth_drops():
+    st = lambda n: {"state": "NORMAL", "err_auth": n, "err_replay": 0}   # noqa: E731
+    assert pt.auth_drops(None, st(3)) == 0             # ilk STATUS: önceki yok, eski sayaç olay değil
+    assert pt.auth_drops(st(0), st(0)) == 0
+    assert pt.auth_drops(st(0), st(1)) == 1            # sahte komut
+    assert pt.auth_drops(st(2), st(5)) == 3            # aynı saniyede birden çok
+    assert pt.auth_drops(st(4), st(0)) == 0            # kart yeniden başladı, sayaç sıfırlandı
+    # yalnız err_auth sayılır: başka sayacın artışı AUTH değildir
+    assert pt.auth_drops(st(1), {**st(1), "err_replay": 2, "err_crc": 1}) == 0
+
+
+def test_auth_bubble():
+    kind, title, body = pt.auth_bubble(2)
+    assert (kind, title) == ("ret", "Kart · AUTH")
+    assert "2 çerçeve" in body
