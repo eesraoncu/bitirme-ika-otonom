@@ -3,7 +3,7 @@
 > Bu dosya her çalışma oturumunun **başında okunur**, **sonunda güncellenir**.
 > Claude Code ile çalışırken ilk iş: bu dosyayı ve `docs/DECISIONS.md`'yi okut.
 
-**Son güncelleme:** 2026-12-02 (Ubuntu: 30 Kasım demo commit'leri `main`'e alındı (K-076, K-077), `v1.0-teslim` `ef5a0ec`'ye taşındı, `main` `gelistirme`'ye birleştirildi; 2026-12-01: teslim sürümü donduruldu, sanal kartın 1. adımı, K-075)
+**Son güncelleme:** 2026-12-02 (Ubuntu: sanal kart adım 2, `firmware/host/` iskeleti; CubeIDE derlemesi; 30 Kasım demo commit'leri `main`'e alındı (K-076, K-077), `v1.0-teslim` `ef5a0ec`'ye taşındı, `main` `gelistirme`'ye birleştirildi; 2026-12-01: teslim sürümü donduruldu, sanal kartın 1. adımı, K-075)
 **Bulunduğumuz faz:** **Bitirme projesi teslim sürümü `v1.0-teslim` (2026-12-01, `main`); hoca görüp onaylarsa bu hâliyle teslim edilir. Teslim sonrası geliştirme `gelistirme` dalında (aşağıda).** **Faz 5 bitti (2026-10-21, `v0.5.0`), sırada Faz 6.** **Faz 5 (2026-10-20):** karar bekleyen işler kapandı (K-059…K-063), `config:=A|B|C|D` (K-064), kayıt (K-065) ve pilot (K-066) bitti; tam deney ve kablo koşuları bitti (780 koşu, geçersiz 0), analiz düzeltildi (K-069). **Faz 5 başladı (2026-10-15)**: deneylerin kararları verildi (K-053…K-055). Faz 4 bitti (2026-10-14, `v0.4.0`): kart kuralları, köprünün görev arayüzü, LLM ajanı. Faz 3 bitti (`v0.3.0`): 3.0–3.2 bitti (K-032…K-038). Hız limitleri İKA'ya göre (K-039). **3.3 köprü bitti** (K-040): RViz hedefi ve Nav2 hızları karttan geçiyor, yasak hedef reddediliyor, kablo çekilince araç duruyor, köprü yeniden bağlanıyor.
 
 ---
@@ -44,8 +44,19 @@
   (14 Ekim, tutarlılık kuralı dahil, K-070'te flash'la aynı) depo dışına kopyalandı:
   `~/firmware_yedek/v1.0-teslim_Debug_20261014/` (`firmware.elf/.map/.list`, sha256 aynı).
   **Doğrulanmadı:** yeni yazılımın kartta çalışması (flash yedeği + yükleme + testler, hoca sunumundan sonra).
-- **Sırada (karta dokunmadan; Ubuntu'da WSL gerekmez):** adım 2, `firmware/host/` iskeleti (`main.c` döngüsü, beş kart
-  dosyasının PC ikizleri, `Makefile`; sanal kart açılıp HOLD'da bekler); adım 3 sanal seri port (pty) ve
+- ✅ **Sanal kart, adım 2 bitti (2026-12-02, Ubuntu, `f8dd70a`):** `firmware/host/` iskeleti. `main.c`
+  `app_init()` ve 1 ms aralıkla `app_loop()` (PC'de boş dönen döngü bir çekirdeği %100 tutardı; kararlar
+  en çok 1 ms gecikir), Ctrl-C temiz kapatır. PC ikizleri: `platform_host.c` (CLOCK_MONOTONIC, `getrandom`,
+  açılış testi "geçti", ışık terminalde tek satır, yalnız terminale yazılır), `timing_host.c` (ns sayaç,
+  pin yok); **geçici, "kablosuz kart":** `serial_link_host.c` (bayt gelmez, gönderilen atılır),
+  `can_link_host.c` (atılır, gelen yok), `heartbeat_host.c` (hiç canlanmaz → HOLD). Geçersiz gönderim kartla
+  aynı koşulla reddedilir. `Makefile` `app/`'teki dosyaları beş kart dosyası hariç testlerin bayraklarıyla
+  derler (`-std=c11 … -Werror -O2`), `secrets/hmac_key.h` yoksa `gen_key.py`'yi söyler. `firmware/app/`
+  değişmedi. **Doğrulama:** 24 dosya (18 kart + 6 ikiz) uyarısız; 3,5 s çalıştı, ışık 1 Hz, işlemci %0,
+  bellek 2 MB; PC testleri 278/278; CubeIDE temiz derlemesi 0 hata, 0 uyarı, 44 228 B (değişmedi).
+  **Sınır:** HOLD'da olduğu dışarıdan görülmüyor (durum ancak seri porttan çıkar, adım 3).
+  Kullanım (depo kökünden): `make -C firmware/host`, sonra `firmware/host/build/sanal_kart`.
+- **Sırada (karta dokunmadan; Ubuntu'da WSL gerekmez):** adım 3 sanal seri port (pty) ve
   `link.py`'de port yollarının ortam değişkeniyle değişebilmesi (varsayılan aynı); adım 4 bellekte CAN ve
   kalp atışı; adım 5 `link_test` / `decision_test` sanal karta karşı.
 - **Ubuntu'ya geçince (karta dokunan adımlar, sırayla, Esra'nın onayıyla):** (1) ✅ CubeIDE derlemesi
